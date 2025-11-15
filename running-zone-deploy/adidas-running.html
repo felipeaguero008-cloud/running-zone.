@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running Zone</title>
+    <link rel="stylesheet" href="adidas-running.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <button class="btn-back" onclick="window.location.href='adidas-app.html'">←</button>
+            <h1>Carrera libre</h1>
+            <button class="btn-menu" onclick="toggleMenu()">⋮</button>
+        </header>
+
+        <!-- Mapa -->
+        <div id="map"></div>
+
+        <!-- Stats overlay -->
+        <div class="stats-overlay">
+            <div class="stat-main">
+                <div class="stat-value" id="distance">0.00</div>
+                <div class="stat-unit">KM</div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">RITMO</div>
+                    <div class="stat-value-small" id="pace">0'00"</div>
+                    <div class="stat-unit-small">/KM</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">DURACIÓN</div>
+                    <div class="stat-value-small" id="duration">00:00:00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">ZONAS</div>
+                    <div class="stat-value-small" id="zonesCreated">0</div>
+                    <div class="stat-unit-small">CREADAS</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zone notification -->
+        <div class="notification-overlay" id="notificationOverlay" style="display: none;"></div>
+        <div class="zone-notification" id="zoneNotification" style="display: none;">
+            <div class="notification-icon" id="notificationIcon">🗺️</div>
+            <div class="notification-text" id="notificationText"></div>
+        </div>
+
+        <!-- Zone info overlay -->
+        <div class="zone-info-overlay" id="zoneInfoOverlay" style="display: none;">
+            <div class="zone-info-content">
+                <div class="zone-info-header">
+                    <span id="zoneInfoTitle">Zona enemiga</span>
+                    <button class="btn-close-info" onclick="closeZoneInfo()">✕</button>
+                </div>
+                <div class="zone-info-body">
+                    <div class="zone-owner-info">
+                        <div class="owner-avatar-small">👤</div>
+                        <span id="zoneOwnerInfo">Usuario</span>
+                    </div>
+                    <div class="zone-stats-small">
+                        <div class="zone-stat-small">
+                            <span class="label">Área:</span>
+                            <span class="value" id="zoneAreaInfo">0 m²</span>
+                        </div>
+                        <div class="zone-stat-small">
+                            <span class="label">Km corridos:</span>
+                            <span class="value" id="zoneKmInfo">0.0 km</span>
+                        </div>
+                    </div>
+                    <div class="capture-progress" id="captureProgress" style="display: none;">
+                        <div class="capture-text">Rodeando zona...</div>
+                        <div class="capture-bar">
+                            <div class="capture-fill" id="captureFill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control buttons -->
+        <div class="controls">
+            <button id="startBtn" class="btn-start">
+                <div class="btn-icon">▶</div>
+                <div class="btn-text">Iniciar</div>
+            </button>
+            <button id="pauseBtn" class="btn-pause" style="display: none;">
+                <div class="btn-icon">⏸</div>
+                <div class="btn-text">Pausar</div>
+            </button>
+            <button id="resumeBtn" class="btn-resume" style="display: none;">
+                <div class="btn-icon">▶</div>
+                <div class="btn-text">Reanudar</div>
+            </button>
+            <button id="stopBtn" class="btn-stop" style="display: none;">
+                <div class="btn-icon">■</div>
+            </button>
+        </div>
+
+        <!-- Summary modal -->
+        <div id="summaryModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>¡Carrera completada!</h2>
+                    <button class="btn-close" onclick="closeSummary()">×</button>
+                </div>
+                <div class="summary-stats">
+                    <div class="summary-main">
+                        <div class="summary-value" id="summaryDistance">0.00</div>
+                        <div class="summary-unit">KILÓMETROS</div>
+                    </div>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <div class="summary-label">Duración</div>
+                            <div class="summary-value-small" id="summaryDuration">00:00:00</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Ritmo medio</div>
+                            <div class="summary-value-small" id="summaryPace">0'00"</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Calorías</div>
+                            <div class="summary-value-small" id="summaryCalories">0</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Velocidad media</div>
+                            <div class="summary-value-small" id="summarySpeed">0.0</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="summaryMap" class="summary-map"></div>
+                <button class="btn-save">Guardar carrera</button>
+            </div>
+        </div>
+
+        <!-- Demo controls (ocultos por defecto) -->
+        <div class="demo-controls" style="display: none;">
+            <div class="demo-title">🕹️ CONTROLES</div>
+            <div class="demo-info">Muévete para crear zonas</div>
+            <button class="demo-btn" onclick="moveDemo('up')">⬆️</button>
+            <div class="demo-row">
+                <button class="demo-btn" onclick="moveDemo('left')">⬅️</button>
+                <button class="demo-btn" onclick="moveDemo('right')">➡️</button>
+            </div>
+            <button class="demo-btn" onclick="moveDemo('down')">⬇️</button>
+            <div class="demo-hint">Haz un circuito y vuelve al punto verde</div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="adidas-running.js"></script>
+</body>
+</html>

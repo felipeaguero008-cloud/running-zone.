@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Corre, crea zonas y conquista territorios en tiempo real">
+    <meta name="theme-color" content="#00ff87">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Running Zone">
+    <title>Running Zone</title>
+    <link rel="stylesheet" href="adidas-app.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <div class="app">
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen active">
+            <header class="header-home">
+                <div class="header-top">
+                    <div class="user-avatar">👤</div>
+                    <h1 class="logo">Running Zone</h1>
+                    <button class="btn-settings">⚙️</button>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- Stats Card -->
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <h2>Esta semana</h2>
+                        <button class="btn-filter">7 días ▼</button>
+                    </div>
+                    <div class="stats-grid-home">
+                        <div class="stat-box">
+                            <div class="stat-icon">🏃</div>
+                            <div class="stat-value" id="weekActivities">0</div>
+                            <div class="stat-label">Actividades</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon">📏</div>
+                            <div class="stat-value" id="weekDistance">0.0</div>
+                            <div class="stat-label">km</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon">⏱️</div>
+                            <div class="stat-value" id="weekDuration">0:00</div>
+                            <div class="stat-label">Duración</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon">🔥</div>
+                            <div class="stat-value" id="weekCalories">0</div>
+                            <div class="stat-label">kcal</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Start -->
+                <div class="quick-start">
+                    <button class="btn-start-run" onclick="startActivity()">
+                        <div class="btn-icon-large">▶</div>
+                        <div class="btn-content">
+                            <div class="btn-title">Iniciar carrera</div>
+                            <div class="btn-subtitle">Carrera libre</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Activity Feed -->
+                <div class="activity-feed">
+                    <h3>Actividades recientes</h3>
+                    <div id="activityList" class="activity-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">🏃‍♂️</div>
+                            <p>No hay actividades aún</p>
+                            <p class="empty-subtitle">¡Comienza tu primera carrera!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Screen -->
+        <div id="progressScreen" class="screen">
+            <header class="header-simple">
+                <button class="btn-back" onclick="showScreen('home')">←</button>
+                <h1>Progreso</h1>
+                <div></div>
+            </header>
+
+            <div class="content">
+                <div class="progress-tabs">
+                    <button class="tab active">Semana</button>
+                    <button class="tab">Mes</button>
+                    <button class="tab">Año</button>
+                </div>
+
+                <div class="progress-chart">
+                    <canvas id="progressChart"></canvas>
+                </div>
+
+                <div class="progress-stats">
+                    <div class="progress-item">
+                        <div class="progress-label">Distancia total</div>
+                        <div class="progress-value">0.0 km</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">Tiempo total</div>
+                        <div class="progress-value">0h 0min</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">Ritmo promedio</div>
+                        <div class="progress-value">0'00" /km</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-label">Calorías quemadas</div>
+                        <div class="progress-value">0 kcal</div>
+                    </div>
+                </div>
+
+                <div class="achievements">
+                    <h3>Logros</h3>
+                    <div class="achievement-grid">
+                        <div class="achievement-card locked">
+                            <div class="achievement-icon">🏅</div>
+                            <div class="achievement-name">Primera carrera</div>
+                        </div>
+                        <div class="achievement-card locked">
+                            <div class="achievement-icon">🔥</div>
+                            <div class="achievement-name">5 km</div>
+                        </div>
+                        <div class="achievement-card locked">
+                            <div class="achievement-icon">⚡</div>
+                            <div class="achievement-name">10 km</div>
+                        </div>
+                        <div class="achievement-card locked">
+                            <div class="achievement-icon">💪</div>
+                            <div class="achievement-name">Racha 7 días</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Training Screen -->
+        <div id="trainingScreen" class="screen">
+            <header class="header-simple">
+                <button class="btn-back" onclick="showScreen('home')">←</button>
+                <h1>Entrenamientos</h1>
+                <div></div>
+            </header>
+
+            <div class="content">
+                <div class="training-hero">
+                    <h2>Planes de entrenamiento</h2>
+                    <p>Alcanza tus objetivos con planes personalizados</p>
+                </div>
+
+                <div class="training-list">
+                    <div class="training-card">
+                        <div class="training-icon">🎯</div>
+                        <div class="training-info">
+                            <h3>5K para principiantes</h3>
+                            <p>8 semanas • 3 días/semana</p>
+                        </div>
+                        <button class="btn-start-training">Iniciar</button>
+                    </div>
+
+                    <div class="training-card">
+                        <div class="training-icon">🏃</div>
+                        <div class="training-info">
+                            <h3>10K intermedio</h3>
+                            <p>10 semanas • 4 días/semana</p>
+                        </div>
+                        <button class="btn-start-training">Iniciar</button>
+                    </div>
+
+                    <div class="training-card">
+                        <div class="training-icon">⚡</div>
+                        <div class="training-info">
+                            <h3>Media maratón</h3>
+                            <p>12 semanas • 4 días/semana</p>
+                        </div>
+                        <button class="btn-start-training">Iniciar</button>
+                    </div>
+
+                    <div class="training-card">
+                        <div class="training-icon">🔥</div>
+                        <div class="training-info">
+                            <h3>Pérdida de peso</h3>
+                            <p>6 semanas • 5 días/semana</p>
+                        </div>
+                        <button class="btn-start-training">Iniciar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div id="profileScreen" class="screen">
+            <header class="header-simple">
+                <button class="btn-back" onclick="showScreen('home')">←</button>
+                <h1>Perfil</h1>
+                <button class="btn-edit">✏️</button>
+            </header>
+
+            <div class="content">
+                <div class="profile-header">
+                    <div class="profile-avatar-large">👤</div>
+                    <h2>Usuario</h2>
+                    <p class="profile-subtitle">Miembro desde 2024</p>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="profile-stat-value">0</div>
+                        <div class="profile-stat-label">Carreras</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value">0 km</div>
+                        <div class="profile-stat-label">Distancia</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value">0h</div>
+                        <div class="profile-stat-label">Tiempo</div>
+                    </div>
+                </div>
+
+                <div class="profile-menu">
+                    <div class="menu-item">
+                        <div class="menu-icon">⚙️</div>
+                        <div class="menu-text">Configuración</div>
+                        <div class="menu-arrow">›</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-icon">🎯</div>
+                        <div class="menu-text">Objetivos</div>
+                        <div class="menu-arrow">›</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-icon">👥</div>
+                        <div class="menu-text">Amigos</div>
+                        <div class="menu-arrow">›</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-icon">🏆</div>
+                        <div class="menu-text">Logros</div>
+                        <div class="menu-arrow">›</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-icon">ℹ️</div>
+                        <div class="menu-text">Acerca de</div>
+                        <div class="menu-arrow">›</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zones Screen -->
+        <div id="zonesScreen" class="screen">
+            <header class="header-simple">
+                <button class="btn-back" onclick="showScreen('home')">←</button>
+                <h1>Zonas</h1>
+                <button class="btn-refresh" onclick="refreshZones()">🔄</button>
+            </header>
+
+            <div class="content">
+                <div class="zones-hero">
+                    <h2>Conquista territorios</h2>
+                    <p>Corre en circuito para crear tu zona y captura las de otros</p>
+                </div>
+
+                <div class="zones-stats">
+                    <div class="zone-stat-card">
+                        <div class="zone-stat-icon">🗺️</div>
+                        <div class="zone-stat-value" id="myZonesCount">0</div>
+                        <div class="zone-stat-label">Mis zonas</div>
+                    </div>
+                    <div class="zone-stat-card">
+                        <div class="zone-stat-icon">⚔️</div>
+                        <div class="zone-stat-value" id="capturedZones">0</div>
+                        <div class="zone-stat-label">Capturadas</div>
+                    </div>
+                    <div class="zone-stat-card">
+                        <div class="zone-stat-icon">🏆</div>
+                        <div class="zone-stat-value" id="zoneRank">-</div>
+                        <div class="zone-stat-label">Ranking</div>
+                    </div>
+                </div>
+
+                <button class="btn-view-map" onclick="viewZonesMap()">
+                    <div class="btn-icon-large">🗺️</div>
+                    <div class="btn-content">
+                        <div class="btn-title">Ver mapa de zonas</div>
+                        <div class="btn-subtitle">Explora todas las zonas activas</div>
+                    </div>
+                </button>
+
+                <div class="zones-list">
+                    <h3>Mis zonas</h3>
+                    <div id="myZonesList"></div>
+                </div>
+
+                <div class="zones-list">
+                    <h3>Zonas cercanas</h3>
+                    <div id="nearbyZonesList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="showScreen('home')">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Inicio</div>
+            </button>
+            <button class="nav-item" onclick="showScreen('zones')">
+                <div class="nav-icon">🗺️</div>
+                <div class="nav-label">Zonas</div>
+            </button>
+            <button class="nav-item" onclick="showScreen('progress')">
+                <div class="nav-icon">📊</div>
+                <div class="nav-label">Progreso</div>
+            </button>
+            <button class="nav-item" onclick="showScreen('profile')">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Perfil</div>
+            </button>
+        </nav>
+    </div>
+
+    <script src="adidas-app.js"></script>
+    
+    <!-- PWA Service Worker -->
+    <script>
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('✅ Service Worker registrado:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('❌ Error al registrar Service Worker:', error);
+                    });
+            });
+        }
+        
+        // Detectar si la app ya está instalada
+        let deferredPrompt;
+        const installButton = document.createElement('button');
+        installButton.textContent = '📱 Instalar App';
+        installButton.className = 'install-button';
+        installButton.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #00ff87, #00d4ff);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 8px 24px rgba(0, 255, 135, 0.4);
+            cursor: pointer;
+            z-index: 9999;
+            display: none;
+        `;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Mostrar botón de instalación
+            document.body.appendChild(installButton);
+            installButton.style.display = 'block';
+            
+            installButton.addEventListener('click', async () => {
+                installButton.style.display = 'none';
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`Usuario ${outcome === 'accepted' ? 'aceptó' : 'rechazó'} instalar la app`);
+                deferredPrompt = null;
+            });
+        });
+        
+        // Detectar cuando la app se instala
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ App instalada exitosamente');
+            if (installButton.parentNode) {
+                installButton.remove();
+            }
+        });
+    </script>
+</body>
+</html>
